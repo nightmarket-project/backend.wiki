@@ -390,7 +390,7 @@ sequenceDiagram
 ```
 
 # 2️⃣ 세션 발급
-https://github.com/SyuA0529/nightmarket/wiki/SecurityContext%EA%B0%80-%EC%9E%90%EB%8F%99%EC%A0%80%EC%9E%A5%EC%9D%B4-%EC%95%88%EB%90%98%EB%8D%98-%EC%9D%B4%EC%8A%88-%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85
+https://github.com/nightmarket-project/backend/wiki/SecurityContext%EA%B0%80-%EC%9E%90%EB%8F%99%EC%A0%80%EC%9E%A5%EC%9D%B4-%EC%95%88%EB%90%98%EB%8D%98-%EC%9D%B4%EC%8A%88-%ED%8A%B8%EB%9F%AC%EB%B8%94-%EC%8A%88%ED%8C%85
 
 해당 글을 같이 읽어 주시면 더 좋습니다!
 
