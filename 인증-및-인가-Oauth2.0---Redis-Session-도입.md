@@ -487,15 +487,15 @@ protected void doFilterInternal(HttpServletRequest request, HttpServletResponse 
  
 ```yaml
 server:
+  port: 
   servlet:
     session:
       cookie:
-        path: 
-        name: JSESSIONID 
-        http-only: true 
-        secure: true 
+        name: JSESSIONID
+        path: /
+        http-only: true
+        secure: false
         same-site: lax
-      timeout: 3600
 ```
 
 - http-only: 브라우저에서 쿠키에 JavaScript 접근을 제한하여 XSS 공격을 방지하기 위한 목적
@@ -505,23 +505,6 @@ server:
     - Lax: 같은 도메인에서만 사용 가능하지만, 유저가 링크를 클릭해서 접속하거나 하는 경우(외부링크)에는 다른 도메인에서도 사용 가능 (기본 값)
     - None: 다른 도메인에서도 사용 가능. 단, Secure 옵션과 함께 사용해야 한다.
 
-
-여기서 도메인의 경우 우리는 분리가 되어있으므로 해당 설정대신
-```java
-@Bean
-public CookieSerializer cookieSerializer() {
-	DefaultCookieSerializer serializer = new DefaultCookieSerializer();
-	serializer.setCookieName("JSESSIONID");
-	serializer.setCookiePath("/");
-	serializer.setDomainNamePattern("^.+?\\.(\\w+\\.[a-z]+)$");
-	return serializer;
-}
-```
-`CookieSerializer`설정하여 정규표현식으로 동적으로 처리합니다.
-- api.example.com   → example.com      → .example.com
-- www.example.com   → example.com      → .example.com
-
-물론 다른 설정도 CookieSerializer를 통해서 구현해도 상관없습니다.
 
 # 3️⃣ 세션 인증 및 인가
 
