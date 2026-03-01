@@ -89,6 +89,77 @@ common 모듈에는 `BaseEntity`, `BaseUuidEntity`, `BaseAutoincrementIdEntity` 
 
 이를 완전히 막으려면 common을 `common-core`와 `common-jpa`로 분리해 domain은 `common-core`만 참조하게 할 수 있습니다. 하지만 모듈 수 증가로 인한 복잡도 대비 실익이 크지 않다고 판단해 **의도적으로 감안한 트레이드오프**입니다. 대신 domain 객체는 common의 JPA를 실제로 사용하지 않는 것을 원칙으로 유지합니다.
 
+---
+<html>
+<body>
+<!--StartFragment--><h2>모듈별 책임 정의</h2>
+<h3>Domain 레이어</h3>
+
+모듈 | 책임
+-- | --
+common | 전 레이어 공통 기반 (BaseEntity, 공통 예외, 유틸리티, 공통 인터페이스)
+item | 상품 순수 도메인 객체
+item-web | 상품 도메인과 결합되어 웹에 보여질 객체들
+order | 주문 순수 도메인 객체
+payment | 결제 순수 도메인 객체
+delivery | 배송 순수 도메인 객체
+user | 사용자 순수 도메인 객체
+outbox | Outbox 이벤트 순수 도메인 객체
+
+<h3>Persist 레이어</h3>
+
+모듈 | 책임
+-- | --
+persist-item | JPA Entity, Spring Data Repository
+persist-order | JPA Entity, Spring Data Repository
+persist-payment | JPA Entity, Spring Data Repository
+persist-delivery | JPA Entity, Spring Data Repository
+persist-user | JPA Entity, Spring Data Repository
+persist-outbox | JPA Entity, Spring Data Repository
+
+<h3>Infra 레이어</h3>
+
+모듈 | 책임
+-- | --
+infra-outbox | Kafka 메시지 발행 구현체, outbox polling scheduler
+logging | 분산 추적(Micrometer/Brave), Logstash 연동 공통 설정
+
+
+<h3>Application 레이어</h3>
+
+모듈 | 책임
+-- | --
+app-item | Port/Adapter 정의, 상품 Service, 트랜잭션 경계, Redis 분산락
+app-order | Port/Adapter 정의, 주문 Service, 트랜잭션 경계
+app-payment | Port/Adapter 정의, 결제 Service, 트랜잭션 경계
+app-delivery | Port/Adapter 정의, 배송 Service, 트랜잭션 경계
+app-user | Port/Adapter 정의, 사용자 Service, Spring Security
+
+
+
+<hr>
+<h2>의존성 규칙</h2>
+<p>레이어 간 의존 방향은 항상 <strong>상위 레이어 → 하위 레이어</strong> 방향으로만 허용됩니다.</p>
+<p><strong>허용되는 의존</strong></p>
+<ul>
+<li>application은 infra, persistence, domain을 참조할 수 있습니다.</li>
+<li>infra는 persistence, domain을 참조할 수 있습니다.</li>
+<li>persistence는 domain만 참조할 수 있습니다.</li>
+<li>모든 레이어는 common을 참조할 수 있습니다.</li>
+</ul>
+<p><strong>금지되는 의존</strong></p>
+<ul>
+<li>domain은 persistence, infra, application을 알면 안 됩니다.</li>
+<li>persistence는 infra, application을 알면 안 됩니다.</li>
+<li>application 모듈끼리 서로 참조하면 안 됩니다.</li>
+<li>infra 모듈이 application을 참조하면 안 됩니다.</li>
+</ul>
+<p><strong>이 규칙이 중요한 이유</strong></p>
+<p>domain이 JPA나 Kafka를 모르기 때문에, 인프라를 교체하거나 테스트 환경을 구성할 때 도메인 코드를 건드릴 필요가 없습니다. app끼리 참조를 금지하는 이유는, 한 app이 다른 app의 내부 구현에 의존하면 변경의 여파가 예측 불가능하게 퍼지기 때문입니다.</p>
+<!-- notionvc: 0a01e90d-1fdc-4e71-aaa4-1e9a91a55b41 --><!--EndFragment-->
+</body>
+</html>
+
 ## 인프라 아키텍쳐
 
 ## ERD
